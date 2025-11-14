@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile - Smart Study Scheduler</title>
+    <script src="js/push.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Background Image Styling */
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
+                        url('images/homepage_background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+        
+        /* Glass-morphism effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        .glass-header {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0 auto 1rem;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1) 0%, rgba(147, 51, 234, 0.1) 100%);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #10b981 0%, #059669 100%);
+            height: 8px;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <!-- Header -->
+    <header class="glass-header">
+        <div class="max-w-6xl mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <span class="text-3xl">🧠</span>
+                    <div>
+                        <h1 class="text-xl font-bold text-white">Smart Study Scheduler</h1>
+                        <p class="text-sm text-gray-200">Profile Management</p>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <a href="/" class="text-white hover:text-gray-200 text-sm font-medium transition-colors">← Home</a>
+                    <a href="/dashboard.html" class="text-white hover:text-gray-200 text-sm font-medium transition-colors">📚 Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto px-4 py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Profile Info -->
+            <div class="lg:col-span-1">
+                <div class="glass-card rounded-xl p-6">
+                    <div id="profileSection">
+                        <div class="text-center">
+                            <div class="avatar" id="profileAvatar">
+                                <span id="avatarInitial">?</span>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-800" id="profileName">Loading...</h2>
+                            <p class="text-gray-600" id="profileEmail">Loading...</p>
+                            <p class="text-sm text-gray-500 mt-2">Member since: <span id="memberSince">Loading...</span></p>
+                        </div>
+                        
+                        <div class="mt-6 space-y-3">
+                            <button class="w-full px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors" 
+                                    onclick="editProfile()">
+                                ✏️ Edit Profile
+                            </button>
+                            <button class="w-full px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors" 
+                                    onclick="deleteAccount()">
+                                🗑️ Delete Account
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Edit Form (Hidden by default) -->
+                    <div id="editSection" class="hidden">
+                        <h3 class="text-lg font-semibold mb-4">Edit Profile</h3>
+                        <div class="space-y-4">
+                            <input id="editName" placeholder="Full Name" 
+                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"/>
+                            <input id="editEmail" type="email" placeholder="Email" 
+                                   class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"/>
+                            <div class="flex space-x-3">
+                                <button class="flex-1 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg" 
+                                        onclick="saveProfile()">
+                                    💾 Save
+                                </button>
+                                <button class="flex-1 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg" 
+                                        onclick="cancelEdit()">
+                                    ❌ Cancel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics and Activity -->
+            <div class="lg:col-span-2 space-y-6">
+                <!-- Study Statistics -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">📊 Study Statistics</h3>
+                    
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="stat-card rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-blue-600" id="totalTopics">0</div>
+                            <div class="text-sm text-gray-600">Total Topics</div>
+                        </div>
+                        <div class="stat-card rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-green-600" id="completedTopics">0</div>
+                            <div class="text-sm text-gray-600">Completed</div>
+                        </div>
+                        <div class="stat-card rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-orange-600" id="studyHours">0</div>
+                            <div class="text-sm text-gray-600">Study Hours</div>
+                        </div>
+                        <div class="stat-card rounded-lg p-4 text-center">
+                            <div class="text-2xl font-bold text-purple-600" id="averageRetention">0%</div>
+                            <div class="text-sm text-gray-600">Avg Retention</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Learning Progress -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">📈 Learning Progress</h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium text-gray-600">Overall Progress</span>
+                                <span class="text-sm text-gray-500" id="overallProgress">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="progress-bar" id="overallProgressBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="text-sm font-medium text-gray-600">This Week</span>
+                                <span class="text-sm text-gray-500" id="weeklyProgress">0%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="progress-bar" id="weeklyProgressBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="glass-card rounded-xl p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">🕒 Recent Activity</h3>
+                    
+                    <div id="recentActivity" class="space-y-3">
+                        <div class="text-center text-gray-500 py-8">
+                            Loading recent activity...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Profile page functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            loadProfileData();
+        });
+
+        async function loadProfileData() {
+            const userId = localStorage.getItem('userId');
+            const userName = localStorage.getItem('userName');
+            const userEmail = localStorage.getItem('userEmail');
+
+            if (!userId) {
+                // Redirect to home if not logged in
+                window.location.href = '/';
+                return;
+            }
+
+            // Update profile display
+            document.getElementById('profileName').textContent = userName || 'Unknown User';
+            document.getElementById('profileEmail').textContent = userEmail || 'No email provided';
+            document.getElementById('avatarInitial').textContent = userName ? userName.charAt(0).toUpperCase() : '?';
+
+            // Set member since (you can enhance this with actual data from backend)
+            document.getElementById('memberSince').textContent = new Date().toLocaleDateString();
+
+            // Load statistics (mock data - replace with actual API calls)
+            await loadStatistics(userId);
+            await loadRecentActivity(userId);
+        }
+
+        async function loadStatistics(userId) {
+            try {
+                // Mock statistics - replace with actual API calls
+                document.getElementById('totalTopics').textContent = Math.floor(Math.random() * 20) + 5;
+                document.getElementById('completedTopics').textContent = Math.floor(Math.random() * 10) + 2;
+                document.getElementById('studyHours').textContent = Math.floor(Math.random() * 50) + 10;
+                document.getElementById('averageRetention').textContent = Math.floor(Math.random() * 30) + 70 + '%';
+                
+                // Update progress bars
+                const overallProgress = Math.floor(Math.random() * 40) + 60;
+                const weeklyProgress = Math.floor(Math.random() * 50) + 30;
+                
+                document.getElementById('overallProgress').textContent = overallProgress + '%';
+                document.getElementById('overallProgressBar').style.width = overallProgress + '%';
+                document.getElementById('weeklyProgress').textContent = weeklyProgress + '%';
+                document.getElementById('weeklyProgressBar').style.width = weeklyProgress + '%';
+                
+            } catch (error) {
+                console.error('Failed to load statistics:', error);
+            }
+        }
+
+        async function loadRecentActivity(userId) {
+            const activities = [
+                { action: 'Completed revision', topic: 'Python Functions', time: '2 hours ago' },
+                { action: 'Created new topic', topic: 'Machine Learning Basics', time: '1 day ago' },
+                { action: 'Study session', topic: 'Data Structures', time: '2 days ago' },
+                { action: 'Completed revision', topic: 'Algorithms', time: '3 days ago' }
+            ];
+
+            const activityHtml = activities.map(activity => `
+                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-2 h-2 bg-blue-400 rounded-full"></div>
+                        <div>
+                            <div class="text-sm font-medium">${activity.action}</div>
+                            <div class="text-xs text-gray-500">${activity.topic}</div>
+                        </div>
+                    </div>
+                    <div class="text-xs text-gray-400">${activity.time}</div>
+                </div>
+            `).join('');
+
+            document.getElementById('recentActivity').innerHTML = activityHtml;
+        }
+
+        function editProfile() {
+            const userName = localStorage.getItem('userName');
+            const userEmail = localStorage.getItem('userEmail');
+            
+            document.getElementById('editName').value = userName || '';
+            document.getElementById('editEmail').value = userEmail || '';
+            
+            document.getElementById('profileSection').classList.add('hidden');
+            document.getElementById('editSection').classList.remove('hidden');
+        }
+
+        function cancelEdit() {
+            document.getElementById('profileSection').classList.remove('hidden');
+            document.getElementById('editSection').classList.add('hidden');
+        }
+
+        async function saveProfile() {
+            const newName = document.getElementById('editName').value.trim();
+            const newEmail = document.getElementById('editEmail').value.trim();
+            
+            if (!newName) {
+                alert('Name is required');
+                return;
+            }
+            
+            // Update localStorage
+            localStorage.setItem('userName', newName);
+            if (newEmail) {
+                localStorage.setItem('userEmail', newEmail);
+            }
+            
+            // Update display
+            document.getElementById('profileName').textContent = newName;
+            document.getElementById('profileEmail').textContent = newEmail || 'No email provided';
+            document.getElementById('avatarInitial').textContent = newName.charAt(0).toUpperCase();
+            
+            // Hide edit form
+            cancelEdit();
+            
+            // Show success message
+            const notification = document.createElement('div');
+            notification.className = 'fixed top-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg z-50';
+            notification.textContent = 'Profile updated successfully!';
+            document.body.appendChild(notification);
+            
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                // Clear all user data
+                localStorage.removeItem('userId');
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('smart_user_id');
+                
+                alert('Account deleted successfully');
+                window.location.href = '/';
+            }
+        }
+    </script>
+</body>
+</html>

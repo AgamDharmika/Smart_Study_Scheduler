@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Smart Study Scheduler</title>
+    <script src="js/push.js" defer></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Background Image Styling */
+        body {
+            background: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), 
+                        url('images/homepage_background.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+        
+        /* Glass-morphism effect for main card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        /* Enhanced input styling */
+        input {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(5px);
+        }
+        
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: #dc2626;
+        }
+        
+        .success-message {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: #16a34a;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center">
+    <!-- Main Content -->
+    <div class="w-full max-w-md mx-4">
+        <div class="glass-card p-8 rounded-xl">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <div class="text-4xl mb-2">🧠</div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">Welcome Back</h1>
+                <p class="text-gray-600">Login to your Smart Study Scheduler account</p>
+            </div>
+            
+            <!-- Alert Messages -->
+            <div id="alertMessage" class="mb-4 p-3 rounded-lg hidden"></div>
+            
+            <!-- Login Form -->
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700 mb-1">
+                        Email Address
+                    </label>
+                    <input id="email" 
+                           type="email" 
+                           required
+                           placeholder="your.email@example.com" 
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                           autocomplete="email"/>
+                </div>
+                
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">
+                        Full Name
+                    </label>
+                    <input id="name" 
+                           type="text" 
+                           required
+                           placeholder="Your full name" 
+                           class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors"
+                           autocomplete="name"/>
+                </div>
+                
+                <button type="submit" 
+                        id="loginBtn"
+                        class="w-full px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-medium transition-colors focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span id="loginBtnText">Sign In</span>
+                    <div id="loginSpinner" class="loading-spinner w-5 h-5 border-2 border-white border-t-transparent rounded-full hidden inline-block ml-2"></div>
+                </button>
+            </form>
+            
+            <!-- Footer Links -->
+            <div class="mt-6 text-center space-y-3">
+                <p class="text-sm text-gray-600">
+                    Don't have an account? 
+                    <a href="/signup.html" class="text-blue-600 hover:text-blue-800 font-medium">Sign up here</a>
+                </p>
+                <a href="/" class="text-sm text-gray-500 hover:text-gray-700">← Back to Home</a>
+            </div>
+        </div>
+        
+        <!-- Footer Tips -->
+        <div class="mt-6 text-center">
+            <div class="text-xs text-white bg-black bg-opacity-30 px-4 py-2 rounded-lg backdrop-blur-sm">
+                <p>🔒 Secure login with email verification</p>
+                <p>📚 Access your personalized study dashboard</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const emailInput = document.getElementById('email');
+        const nameInput = document.getElementById('name');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginBtnText = document.getElementById('loginBtnText');
+        const loginSpinner = document.getElementById('loginSpinner');
+        const alertMessage = document.getElementById('alertMessage');
+
+        loginForm.addEventListener('submit', handleLogin);
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const email = emailInput.value.trim();
+            const name = nameInput.value.trim();
+            
+            if (!email || !name) {
+                showAlert('Please fill in all fields', 'error');
+                return;
+            }
+            
+            // Basic email validation
+            if (!isValidEmail(email)) {
+                showAlert('Please enter a valid email address', 'error');
+                emailInput.focus();
+                return;
+            }
+            
+            setLoading(true);
+            hideAlert();
+            
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: email,
+                        name: name
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Store user data
+                    const user = data.user;
+                    localStorage.setItem('userId', user.id.toString());
+                    localStorage.setItem('userName', user.name);
+                    localStorage.setItem('userEmail', user.email);
+                    localStorage.setItem('smart_user_id', user.id.toString());
+                    
+                    showAlert('Login successful! Redirecting...', 'success');
+                    
+                    // Redirect to dashboard after short delay
+                    setTimeout(() => {
+                        window.location.href = '/dashboard.html';
+                    }, 1500);
+                    
+                } else {
+                    showAlert(data.error || 'Login failed. Please check your credentials.', 'error');
+                }
+                
+            } catch (error) {
+                console.error('Login error:', error);
+                showAlert('Login failed. Please try again.', 'error');
+            }
+            
+            setLoading(false);
+        }
+
+        function setLoading(loading) {
+            if (loading) {
+                loginBtn.disabled = true;
+                loginBtnText.textContent = 'Signing In...';
+                loginSpinner.classList.remove('hidden');
+            } else {
+                loginBtn.disabled = false;
+                loginBtnText.textContent = 'Sign In';
+                loginSpinner.classList.add('hidden');
+            }
+        }
+
+        function showAlert(message, type) {
+            alertMessage.textContent = message;
+            alertMessage.className = `mb-4 p-3 rounded-lg ${type === 'error' ? 'error-message' : 'success-message'}`;
+            alertMessage.classList.remove('hidden');
+        }
+
+        function hideAlert() {
+            alertMessage.classList.add('hidden');
+        }
+
+        function isValidEmail(email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailRegex.test(email);
+        }
+
+        // Auto-focus email field
+        emailInput.focus();
+        
+        // Check if user is already logged in
+        const userId = localStorage.getItem('userId');
+        if (userId) {
+            showAlert('You are already logged in. Redirecting to dashboard...', 'success');
+            setTimeout(() => {
+                window.location.href = '/dashboard.html';
+            }, 2000);
+        }
+    </script>
+</body>
+</html>
